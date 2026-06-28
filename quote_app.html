@@ -1,0 +1,1221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DailyMuse — Daily Inspiration</title>
+    <meta name="description" content="A new inspiring quote every day. Save favourites, share with friends, browse by category.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Playfair+Display:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg: #f9fafb;
+            --card: #ffffff;
+            --text: #111827;
+            --text-muted: #6b7280;
+            --border: #f3f4f6;
+            --shadow: 0 4px 6px -1px rgba(0,0,0,0.05), 0 2px 4px -2px rgba(0,0,0,0.03);
+            --shadow-lg: 0 20px 25px -5px rgba(0,0,0,0.08), 0 8px 10px -6px rgba(0,0,0,0.04);
+            --radius: 16px;
+            --radius-sm: 10px;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* ===== HEADER ===== */
+        .header {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            background: rgba(255,255,255,0.85);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .header-inner {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 16px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .logo-icon {
+            width: 38px;
+            height: 38px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, #8b5cf6, #6366f1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 20px;
+        }
+
+        .logo-text h1 {
+            font-size: 18px;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+        }
+
+        .logo-text p {
+            font-size: 10px;
+            color: #9ca3af;
+            text-transform: uppercase;
+            letter-spacing: 0.15em;
+        }
+
+        .fav-btn {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 16px;
+            border-radius: 999px;
+            border: none;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            transition: all 0.2s;
+            font-family: inherit;
+        }
+
+        .fav-btn.inactive {
+            background: #f3f4f6;
+            color: #374151;
+        }
+
+        .fav-btn.inactive:hover {
+            background: #e5e7eb;
+        }
+
+        .fav-btn.active {
+            background: #f43f5e;
+            color: white;
+        }
+
+        .fav-badge {
+            font-size: 11px;
+            padding: 2px 6px;
+            border-radius: 999px;
+            background: rgba(255,255,255,0.2);
+        }
+
+        .fav-btn.inactive .fav-badge {
+            background: #fecdd3;
+            color: #e11d48;
+        }
+
+        /* ===== MAIN ===== */
+        .main {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 32px 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 32px;
+        }
+
+        /* ===== STATS ===== */
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+        }
+
+        .stat-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 16px;
+            text-align: center;
+        }
+
+        .stat-icon {
+            display: inline-flex;
+            padding: 8px;
+            border-radius: 10px;
+            margin-bottom: 8px;
+            font-size: 18px;
+        }
+
+        .stat-value {
+            font-size: 24px;
+            font-weight: 700;
+        }
+
+        .stat-label {
+            font-size: 11px;
+            color: var(--text-muted);
+            margin-top: 4px;
+        }
+
+        /* ===== HERO QUOTE ===== */
+        .section-label {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 16px;
+        }
+
+        .section-label h2 {
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .section-label p {
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        .refresh-btn {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 14px;
+            border-radius: 999px;
+            border: none;
+            background: #f3f4f6;
+            color: #4b5563;
+            font-size: 12px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-family: inherit;
+        }
+
+        .refresh-btn:hover {
+            background: #e5e7eb;
+        }
+
+        .refresh-btn.spin svg {
+            animation: spin 0.6s ease-in-out;
+        }
+
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .hero-quote {
+            border-radius: 24px;
+            overflow: hidden;
+            position: relative;
+            transition: opacity 0.4s;
+        }
+
+        .hero-quote.fading {
+            opacity: 0;
+        }
+
+        .hero-bg {
+            padding: 48px 32px;
+            color: white;
+            position: relative;
+            min-height: 280px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .hero-decoration {
+            position: absolute;
+            top: 24px;
+            right: 24px;
+            font-size: 120px;
+            opacity: 0.1;
+            line-height: 1;
+        }
+
+        .hero-overlay {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 50%;
+            background: linear-gradient(to top, rgba(0,0,0,0.2), transparent);
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 1;
+        }
+
+        .hero-badge {
+            display: inline-block;
+            padding: 4px 14px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 600;
+            background: rgba(255,255,255,0.2);
+            backdrop-filter: blur(4px);
+            margin-bottom: 24px;
+        }
+
+        .hero-quote-mark {
+            font-family: 'Playfair Display', serif;
+            font-size: 60px;
+            opacity: 0.3;
+            line-height: 0.5;
+            margin-bottom: 8px;
+        }
+
+        .hero-text {
+            font-family: 'Playfair Display', serif;
+            font-size: 22px;
+            line-height: 1.5;
+            margin-bottom: 32px;
+            max-width: 700px;
+            animation: fadeInUp 0.6s ease-out;
+        }
+
+        .hero-author {
+            font-size: 16px;
+            font-weight: 500;
+            opacity: 0.8;
+            animation: fadeIn 0.8s ease-out;
+        }
+
+        .hero-actions {
+            display: flex;
+            gap: 12px;
+            margin-top: 32px;
+            flex-wrap: wrap;
+        }
+
+        .hero-action-btn {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 20px;
+            border-radius: 999px;
+            border: none;
+            background: rgba(255,255,255,0.2);
+            backdrop-filter: blur(4px);
+            color: white;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-family: inherit;
+        }
+
+        .hero-action-btn:hover {
+            background: rgba(255,255,255,0.3);
+            transform: translateY(-1px);
+        }
+
+        .hero-action-btn:active {
+            transform: scale(0.97);
+        }
+
+        /* ===== MOOD SELECTOR ===== */
+        .mood-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 24px;
+        }
+
+        .mood-card h3 {
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .mood-card .subtitle {
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-bottom: 16px;
+        }
+
+        .mood-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .mood-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 16px;
+            border-radius: 12px;
+            background: #f9fafb;
+            border: none;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.2s;
+            font-family: inherit;
+            color: var(--text);
+        }
+
+        .mood-item:hover {
+            background: #f3f4f6;
+            transform: translateY(-1px);
+        }
+
+        .mood-emoji {
+            font-size: 18px;
+        }
+
+        /* ===== CATEGORY FILTER ===== */
+        .category-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .category-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 16px;
+            border-radius: 999px;
+            border: none;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            transition: all 0.2s;
+            font-family: inherit;
+        }
+
+        .category-item.inactive {
+            background: #f3f4f6;
+            color: #4b5563;
+        }
+
+        .category-item.inactive:hover {
+            background: #e5e7eb;
+        }
+
+        .category-item.active {
+            color: white;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+
+        /* ===== QUOTE GRID ===== */
+        .quote-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 16px;
+            margin-top: 24px;
+        }
+
+        .quote-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 24px;
+            transition: all 0.3s;
+            animation: fadeInUp 0.4s ease-out;
+        }
+
+        .quote-card:hover {
+            box-shadow: var(--shadow-lg);
+            transform: translateY(-2px);
+        }
+
+        .quote-card-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 16px;
+        }
+
+        .quote-badge {
+            padding: 4px 12px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .quote-actions {
+            display: flex;
+            gap: 4px;
+            opacity: 0;
+            transition: opacity 0.2s;
+        }
+
+        .quote-card:hover .quote-actions {
+            opacity: 1;
+        }
+
+        .quote-action-btn {
+            padding: 8px;
+            border-radius: 999px;
+            border: none;
+            background: transparent;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.2s;
+        }
+
+        .quote-action-btn:hover {
+            background: #f3f4f6;
+        }
+
+        .quote-action-btn svg {
+            width: 16px;
+            height: 16px;
+        }
+
+        .quote-text {
+            font-weight: 500;
+            line-height: 1.6;
+            margin-bottom: 12px;
+            color: #1f2937;
+        }
+
+        .quote-author {
+            font-size: 14px;
+            color: var(--text-muted);
+        }
+
+        /* ===== FAVOURITES PANEL ===== */
+        .fav-panel {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 24px;
+            animation: fadeInDown 0.3s ease-out;
+        }
+
+        .fav-panel-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 20px;
+        }
+
+        .fav-panel-header h2 {
+            font-size: 18px;
+            font-weight: 700;
+        }
+
+        .fav-panel-header p {
+            font-size: 14px;
+            color: var(--text-muted);
+        }
+
+        .close-btn {
+            padding: 8px;
+            border-radius: 999px;
+            border: none;
+            background: transparent;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .close-btn:hover {
+            background: #f3f4f6;
+        }
+
+        .fav-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 12px;
+        }
+
+        .fav-item {
+            background: #f9fafb;
+            border-radius: 12px;
+            padding: 16px;
+            position: relative;
+            transition: background 0.2s;
+            animation: fadeInUp 0.3s ease-out;
+        }
+
+        .fav-item:hover {
+            background: #f3f4f6;
+        }
+
+        .fav-item:hover .fav-item-actions {
+            opacity: 1;
+        }
+
+        .fav-item-actions {
+            position: absolute;
+            top: 12px;
+            right: 12px;
+            display: flex;
+            gap: 4px;
+            opacity: 0;
+            transition: opacity 0.2s;
+        }
+
+        .fav-item-text {
+            font-size: 14px;
+            font-weight: 500;
+            margin-bottom: 8px;
+            color: #1f2937;
+            padding-right: 60px;
+        }
+
+        .fav-item-author {
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 48px 20px;
+        }
+
+        .empty-state-icon {
+            font-size: 40px;
+            margin-bottom: 12px;
+            opacity: 0.3;
+        }
+
+        .empty-state p {
+            font-size: 14px;
+            color: var(--text-muted);
+        }
+
+        .empty-state .sub {
+            font-size: 12px;
+            color: #9ca3af;
+            margin-top: 4px;
+        }
+
+        /* ===== FOOTER ===== */
+        .footer {
+            text-align: center;
+            padding: 32px 0;
+            border-top: 1px solid var(--border);
+        }
+
+        .footer p {
+            font-size: 12px;
+            color: #9ca3af;
+        }
+
+        /* ===== LOADING ===== */
+        .loading {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .loading-inner {
+            text-align: center;
+        }
+
+        .loading-icon {
+            font-size: 32px;
+            animation: spin 2s linear infinite;
+            display: inline-block;
+        }
+
+        .loading p {
+            margin-top: 16px;
+            font-size: 14px;
+            color: var(--text-muted);
+        }
+
+        /* ===== ANIMATIONS ===== */
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes fadeInDown {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* ===== RESPONSIVE ===== */
+        @media (min-width: 640px) {
+            .quote-grid { grid-template-columns: 1fr 1fr; }
+            .fav-grid { grid-template-columns: 1fr 1fr; }
+            .hero-bg { padding: 64px; }
+            .hero-text { font-size: 28px; }
+        }
+
+        @media (max-width: 480px) {
+            .stats { gap: 8px; }
+            .stat-card { padding: 12px; }
+            .stat-value { font-size: 18px; }
+            .hero-bg { padding: 32px 20px; }
+            .hero-text { font-size: 18px; }
+            .hero-quote-mark { font-size: 40px; }
+            .main { padding: 20px 16px; gap: 24px; }
+            .fav-btn span { display: none; }
+            .refresh-btn span { display: none; }
+        }
+
+        /* ===== TOAST ===== */
+        .toast {
+            position: fixed;
+            bottom: 24px;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            background: #111827;
+            color: white;
+            padding: 12px 24px;
+            border-radius: 999px;
+            font-size: 14px;
+            font-weight: 500;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+            z-index: 200;
+            transition: transform 0.3s ease-out;
+            white-space: nowrap;
+        }
+
+        .toast.show {
+            transform: translateX(-50%) translateY(0);
+        }
+    </style>
+</head>
+<body>
+
+<div id="loading" class="loading">
+    <div class="loading-inner">
+        <span class="loading-icon">✨</span>
+        <p>Loading inspiration...</p>
+    </div>
+</div>
+
+<div id="app" style="display:none;">
+    <!-- HEADER -->
+    <header class="header">
+        <div class="header-inner">
+            <div class="logo">
+                <div class="logo-icon">✨</div>
+                <div class="logo-text">
+                    <h1>DailyMuse</h1>
+                    <p>Daily Inspiration</p>
+                </div>
+            </div>
+            <button id="favToggle" class="fav-btn inactive">
+                <span>❤</span>
+                <span>Favourites</span>
+                <span id="favCount" class="fav-badge" style="display:none;">0</span>
+            </button>
+        </div>
+    </header>
+
+    <main class="main">
+        <!-- FAVOURITES PANEL -->
+        <div id="favPanel" style="display:none;">
+            <div class="fav-panel">
+                <div class="fav-panel-header">
+                    <div>
+                        <h2>Your Favourites</h2>
+                        <p><span id="favPanelCount">0</span> saved quotes</p>
+                    </div>
+                    <button class="close-btn" onclick="toggleFavPanel()">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                    </button>
+                </div>
+                <div id="favList"></div>
+            </div>
+        </div>
+
+        <!-- STATS -->
+        <div class="stats">
+            <div class="stat-card">
+                <div class="stat-icon" style="background:#eff6ff;">📅</div>
+                <div class="stat-value" id="dayOfYear">0</div>
+                <div class="stat-label">Day of Year</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon" style="background:#fffbeb;">⚡</div>
+                <div class="stat-value" id="totalQuotes">0</div>
+                <div class="stat-label">Total Quotes</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon" style="background:#fff1f2;">🔖</div>
+                <div class="stat-value" id="favStatCount">0</div>
+                <div class="stat-label">Favourites</div>
+            </div>
+        </div>
+
+        <!-- QUOTE OF THE DAY -->
+        <section>
+            <div class="section-label">
+                <div>
+                    <h2>Quote of the Day</h2>
+                    <p id="todayDate"></p>
+                </div>
+                <button class="refresh-btn" id="refreshBtn" onclick="getRandomQuote()">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+                    <span>New Quote</span>
+                </button>
+            </div>
+            <div id="heroQuote"></div>
+        </section>
+
+        <!-- MOOD SELECTOR -->
+        <div class="mood-card">
+            <h3>How are you feeling?</h3>
+            <p class="subtitle">Pick a mood to get a matching quote</p>
+            <div class="mood-list" id="moodList"></div>
+        </div>
+
+        <!-- BROWSE QUOTES -->
+        <section>
+            <div class="section-label">
+                <div><h2>Browse Quotes</h2></div>
+                <p><span id="filteredCount">0</span> quotes</p>
+            </div>
+            <div class="category-list" id="categoryList"></div>
+            <div class="quote-grid" id="quoteGrid"></div>
+        </section>
+
+        <!-- FOOTER -->
+        <footer class="footer">
+            <p>DailyMuse — Your daily dose of inspiration ✨</p>
+        </footer>
+    </main>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script>
+// ============================================================
+//  QUOTE DATA
+// ============================================================
+const QUOTES = [
+    { text: "The only way to do great work is to love what you do.", author: "Steve Jobs", category: "Motivation" },
+    { text: "In the middle of difficulty lies opportunity.", author: "Albert Einstein", category: "Motivation" },
+    { text: "Believe you can and you're halfway there.", author: "Theodore Roosevelt", category: "Motivation" },
+    { text: "The future belongs to those who believe in the beauty of their dreams.", author: "Eleanor Roosevelt", category: "Motivation" },
+    { text: "It does not matter how slowly you go as long as you do not stop.", author: "Confucius", category: "Motivation" },
+    { text: "Everything you've ever wanted is on the other side of fear.", author: "George Addair", category: "Motivation" },
+    { text: "Act as if what you do makes a difference. It does.", author: "William James", category: "Motivation" },
+    { text: "Do what you can, with what you have, where you are.", author: "Theodore Roosevelt", category: "Motivation" },
+    { text: "Life is what happens when you're busy making other plans.", author: "John Lennon", category: "Life" },
+    { text: "The purpose of our lives is to be happy.", author: "Dalai Lama", category: "Life" },
+    { text: "Get busy living or get busy dying.", author: "Stephen King", category: "Life" },
+    { text: "You only live once, but if you do it right, once is enough.", author: "Mae West", category: "Life" },
+    { text: "Life is really simple, but we insist on making it complicated.", author: "Confucius", category: "Life" },
+    { text: "The unexamined life is not worth living.", author: "Socrates", category: "Life" },
+    { text: "Your time is limited, don't waste it living someone else's life.", author: "Steve Jobs", category: "Life" },
+    { text: "Happiness is not something ready made. It comes from your own actions.", author: "Dalai Lama", category: "Life" },
+    { text: "If you want to live a happy life, tie it to a goal, not to people or things.", author: "Albert Einstein", category: "Life" },
+    { text: "Success is not final, failure is not fatal: it is the courage to continue that counts.", author: "Winston Churchill", category: "Success" },
+    { text: "The secret of success is to do the common thing uncommonly well.", author: "John D. Rockefeller", category: "Success" },
+    { text: "Success usually comes to those who are too busy to be looking for it.", author: "Henry David Thoreau", category: "Success" },
+    { text: "Don't be afraid to give up the good to go for the great.", author: "John D. Rockefeller", category: "Success" },
+    { text: "I find that the harder I work, the more luck I seem to have.", author: "Thomas Jefferson", category: "Success" },
+    { text: "Success is walking from failure to failure with no loss of enthusiasm.", author: "Winston Churchill", category: "Success" },
+    { text: "The best revenge is massive success.", author: "Frank Sinatra", category: "Success" },
+    { text: "The way to get started is to quit talking and begin doing.", author: "Walt Disney", category: "Success" },
+    { text: "The only true wisdom is in knowing you know nothing.", author: "Socrates", category: "Wisdom" },
+    { text: "Turn your wounds into wisdom.", author: "Oprah Winfrey", category: "Wisdom" },
+    { text: "The mind is everything. What you think you become.", author: "Buddha", category: "Wisdom" },
+    { text: "Knowing yourself is the beginning of all wisdom.", author: "Aristotle", category: "Wisdom" },
+    { text: "Strive not to be a success, but rather to be of value.", author: "Albert Einstein", category: "Wisdom" },
+    { text: "What we think, we become.", author: "Buddha", category: "Wisdom" },
+    { text: "The best thing to hold onto in life is each other.", author: "Audrey Hepburn", category: "Love" },
+    { text: "Where there is love there is life.", author: "Mahatma Gandhi", category: "Love" },
+    { text: "Love all, trust a few, do wrong to none.", author: "William Shakespeare", category: "Love" },
+    { text: "The greatest thing you'll ever learn is just to love and be loved in return.", author: "Eden Ahbez", category: "Love" },
+    { text: "Being deeply loved by someone gives you strength, while loving someone deeply gives you courage.", author: "Lao Tzu", category: "Love" },
+    { text: "Love is composed of a single soul inhabiting two bodies.", author: "Aristotle", category: "Love" },
+    { text: "We love life, not because we are used to living but because we are used to loving.", author: "Friedrich Nietzsche", category: "Love" }
+];
+
+// ============================================================
+//  CATEGORY CONFIG
+// ============================================================
+const CATEGORIES = [
+    { name: "All", icon: "▦", color: "#111827" },
+    { name: "Motivation", icon: "🔥", color: "#f59e0b" },
+    { name: "Life", icon: "🌳", color: "#10b981" },
+    { name: "Success", icon: "🏆", color: "#8b5cf6" },
+    { name: "Wisdom", icon: "📖", color: "#3b82f6" },
+    { name: "Love", icon: "💖", color: "#f43f5e" }
+];
+
+const CATEGORY_GRADIENTS = {
+    Motivation: "linear-gradient(135deg, #f59e0b, #ea580c)",
+    Life: "linear-gradient(135deg, #10b981, #0d9488)",
+    Success: "linear-gradient(135deg, #8b5cf6, #6366f1)",
+    Wisdom: "linear-gradient(135deg, #3b82f6, #4f46e5)",
+    Love: "linear-gradient(135deg, #f43f5e, #ec4899)"
+};
+
+const CATEGORY_BADGES = {
+    Motivation: "background:#fef3c7;color:#92400e",
+    Life: "background:#d1fae5;color:#065f46",
+    Success: "background:#ede9fe;color:#5b21b6",
+    Wisdom: "background:#dbeafe;color:#1e40af",
+    Love: "background:#fce7f3;color:#9f1239"
+};
+
+const MOODS = [
+    { emoji: "💪", label: "Motivated", category: "Motivation" },
+    { emoji: "🌿", label: "Peaceful", category: "Life" },
+    { emoji: "🚀", label: "Ambitious", category: "Success" },
+    { emoji: "🧠", label: "Thoughtful", category: "Wisdom" },
+    { emoji: "💖", label: "Loving", category: "Love" }
+];
+
+// ============================================================
+//  STATE
+// ============================================================
+let state = {
+    currentQuote: null,
+    selectedCategory: "All",
+    favourites: [],
+    showFavourites: false
+};
+
+// ============================================================
+//  LOCAL STORAGE
+// ============================================================
+function loadFavourites() {
+    try {
+        const stored = localStorage.getItem('dailymuse_favourites');
+        state.favourites = stored ? JSON.parse(stored) : [];
+    } catch(e) {
+        state.favourites = [];
+    }
+}
+
+function saveFavourites() {
+    localStorage.setItem('dailymuse_favourites', JSON.stringify(state.favourites));
+}
+
+function isFavourite(quoteText) {
+    return state.favourites.some(f => f.text === quoteText);
+}
+
+// ============================================================
+//  DAILY QUOTE LOGIC
+// ============================================================
+function getDailyQuote() {
+    const today = new Date();
+    const seed = today.getFullYear() * 10000 + (today.getMonth() + 1) * 100 + today.getDate();
+    return QUOTES[seed % QUOTES.length];
+}
+
+function getDayOfYear() {
+    const today = new Date();
+    const start = new Date(today.getFullYear(), 0, 0);
+    const diff = today - start;
+    return Math.floor(diff / 86400000);
+}
+
+// ============================================================
+//  TOAST
+// ============================================================
+let toastTimer;
+function showToast(message) {
+    const toast = document.getElementById('toast');
+    toast.textContent = message;
+    toast.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toast.classList.remove('show'), 2500);
+}
+
+// ============================================================
+//  SHARE
+// ============================================================
+async function shareQuote(quote) {
+    const text = `"${quote.text}" — ${quote.author}`;
+    if (navigator.share) {
+        try {
+            await navigator.share({ title: 'Inspiring Quote', text });
+        } catch(e) {
+            // user cancelled, do nothing
+        }
+    } else {
+        try {
+            await navigator.clipboard.writeText(text);
+            showToast('Copied to clipboard! 📋');
+        } catch(e) {
+            showToast('Could not share quote');
+        }
+    }
+}
+
+// ============================================================
+//  FAVOURITES
+// ============================================================
+function toggleFavourite(quote) {
+    const idx = state.favourites.findIndex(f => f.text === quote.text);
+    if (idx >= 0) {
+        state.favourites.splice(idx, 1);
+        showToast('Removed from favourites');
+    } else {
+        state.favourites.push({ text: quote.text, author: quote.author, category: quote.category });
+        showToast('Added to favourites ❤️');
+    }
+    saveFavourites();
+    renderAll();
+}
+
+function removeFavourite(text) {
+    state.favourites = state.favourites.filter(f => f.text !== text);
+    saveFavourites();
+    renderAll();
+    showToast('Removed from favourites');
+}
+
+// ============================================================
+//  RENDER: HERO QUOTE
+// ============================================================
+function renderHeroQuote() {
+    const quote = state.currentQuote;
+    if (!quote) return;
+    const gradient = CATEGORY_GRADIENTS[quote.category] || "linear-gradient(135deg, #6b7280, #374151)";
+    const isFav = isFavourite(quote.text);
+    const heroEl = document.getElementById('heroQuote');
+    heroEl.innerHTML = `
+        <div class="hero-quote">
+            <div class="hero-bg" style="background:${gradient};">
+                <div class="hero-decoration">✨</div>
+                <div class="hero-overlay"></div>
+                <div class="hero-content">
+                    <span class="hero-badge">${quote.category}</span>
+                    <div class="hero-quote-mark">"</div>
+                    <p class="hero-text">${quote.text}</p>
+                    <p class="hero-author">— ${quote.author}</p>
+                    <div class="hero-actions">
+                        <button class="hero-action-btn" onclick='toggleFavourite(${JSON.stringify(quote)})'>
+                            ${isFav ? '✅' : '🔖'} ${isFav ? 'Saved' : 'Save'}
+                        </button>
+                        <button class="hero-action-btn" onclick='shareQuote(${JSON.stringify(quote)})'>
+                            📤 Share
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    `;
+}
+
+// ============================================================
+//  RENDER: MOOD SELECTOR
+// ============================================================
+function renderMoods() {
+    const el = document.getElementById('moodList');
+    el.innerHTML = MOODS.map(m => `
+        <button class="mood-item" onclick="selectMood('${m.category}')">
+            <span class="mood-emoji">${m.emoji}</span>
+            <span>${m.label}</span>
+        </button>
+    `).join('');
+}
+
+function selectMood(category) {
+    state.selectedCategory = category;
+    const pool = QUOTES.filter(q => q.category === category);
+    if (pool.length > 0) {
+        state.currentQuote = pool[Math.floor(Math.random() * pool.length)];
+    }
+    renderAll();
+}
+
+// ============================================================
+//  RENDER: CATEGORY FILTER
+// ============================================================
+function renderCategories() {
+    const el = document.getElementById('categoryList');
+    el.innerHTML = CATEGORIES.map(c => {
+        const isActive = state.selectedCategory === c.name;
+        const bg = isActive ? `background:${c.color};` : '';
+        return `
+            <button class="category-item ${isActive ? 'active' : 'inactive'}" style="${bg}" onclick="selectCategory('${c.name}')">
+                <span>${c.icon}</span>
+                <span>${c.name}</span>
+            </button>
+        `;
+    }).join('');
+}
+
+function selectCategory(name) {
+    state.selectedCategory = name;
+    renderAll();
+}
+
+// ============================================================
+//  RENDER: QUOTE GRID
+// ============================================================
+function renderQuoteGrid() {
+    const filtered = state.selectedCategory === "All"
+        ? QUOTES
+        : QUOTES.filter(q => q.category === state.selectedCategory);
+
+    document.getElementById('filteredCount').textContent = filtered.length;
+
+    const el = document.getElementById('quoteGrid');
+    el.innerHTML = filtered.map(q => {
+        const isFav = isFavourite(q.text);
+        const badgeStyle = CATEGORY_BADGES[q.category] || "background:#f3f4f6;color:#374151";
+        return `
+            <div class="quote-card">
+                <div class="quote-card-header">
+                    <span class="quote-badge" style="${badgeStyle}">${q.category}</span>
+                    <div class="quote-actions">
+                        <button class="quote-action-btn" onclick='toggleFavourite(${JSON.stringify(q)})' title="Favourite">
+                            <svg viewBox="0 0 24 24" fill="${isFav ? '#f43f5e' : 'none'}" stroke="${isFav ? '#f43f5e' : '#9ca3af'}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+                        </button>
+                        <button class="quote-action-btn" onclick='shareQuote(${JSON.stringify(q)})' title="Share">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="#9ca3af" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+                        </button>
+                    </div>
+                </div>
+                <p class="quote-text">"${q.text}"</p>
+                <p class="quote-author">— ${q.author}</p>
+            </div>
+        `;
+    }).join('');
+}
+
+// ============================================================
+//  RENDER: FAVOURITES PANEL
+// ============================================================
+function renderFavPanel() {
+    const panel = document.getElementById('favPanel');
+    const list = document.getElementById('favList');
+
+    document.getElementById('favPanelCount').textContent = state.favourites.length;
+
+    if (state.favourites.length === 0) {
+        list.innerHTML = `
+            <div class="empty-state">
+                <div class="empty-state-icon">🔖</div>
+                <p>No favourites yet</p>
+                <p class="sub">Tap the heart on any quote to save it here</p>
+            </div>
+        `;
+    } else {
+        list.innerHTML = `<div class="fav-grid">` + state.favourites.map(f => {
+            const quote = { text: f.text, author: f.author, category: f.category };
+            return `
+                <div class="fav-item">
+                    <div class="fav-item-actions">
+                        <button class="quote-action-btn" onclick='shareQuote(${JSON.stringify(quote)})' title="Share">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="#9ca3af" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+                        </button>
+                        <button class="quote-action-btn" onclick="removeFavourite(${JSON.stringify(f.text)})" title="Remove">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="#f87171" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+                        </button>
+                    </div>
+                    <p class="fav-item-text">"${f.text}"</p>
+                    <p class="fav-item-author">— ${f.author}</p>
+                </div>
+            `;
+        }).join('') + `</div>`;
+    }
+
+    panel.style.display = state.showFavourites ? 'block' : 'none';
+}
+
+// ============================================================
+//  RENDER: STATS & HEADER
+// ============================================================
+function renderStats() {
+    document.getElementById('dayOfYear').textContent = getDayOfYear();
+    document.getElementById('totalQuotes').textContent = QUOTES.length;
+    document.getElementById('favStatCount').textContent = state.favourites.length;
+
+    const favCountEl = document.getElementById('favCount');
+    favCountEl.textContent = state.favourites.length;
+    favCountEl.style.display = state.favourites.length > 0 ? 'inline-block' : 'none';
+
+    const favBtn = document.getElementById('favToggle');
+    favBtn.className = state.showFavourites ? 'fav-btn active' : 'fav-btn inactive';
+
+    const today = new Date();
+    document.getElementById('todayDate').textContent = today.toLocaleDateString('en-US', {
+        weekday: 'long', month: 'long', day: 'numeric'
+    });
+}
+
+// ============================================================
+//  RENDER ALL
+// ============================================================
+function renderAll() {
+    renderStats();
+    renderHeroQuote();
+    renderMoods();
+    renderCategories();
+    renderQuoteGrid();
+    renderFavPanel();
+}
+
+// ============================================================
+//  ACTIONS
+// ============================================================
+function toggleFavPanel() {
+    state.showFavourites = !state.showFavourites;
+    renderAll();
+}
+
+function getRandomQuote() {
+    const pool = state.selectedCategory === "All"
+        ? QUOTES
+        : QUOTES.filter(q => q.category === state.selectedCategory);
+    if (pool.length === 0) return;
+
+    const btn = document.getElementById('refreshBtn');
+    btn.classList.add('spin');
+    setTimeout(() => btn.classList.remove('spin'), 600);
+
+    let newQuote;
+    do {
+        newQuote = pool[Math.floor(Math.random() * pool.length)];
+    } while (pool.length > 1 && newQuote.text === state.currentQuote?.text);
+
+    state.currentQuote = newQuote;
+    renderHeroQuote();
+}
+
+// ============================================================
+//  INIT
+// ============================================================
+function init() {
+    loadFavourites();
+    state.currentQuote = getDailyQuote();
+    renderAll();
+    document.getElementById('loading').style.display = 'none';
+    document.getElementById('app').style.display = 'block';
+}
+
+document.getElementById('favToggle').addEventListener('click', toggleFavPanel);
+
+// Escape key to close favourites panel
+document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && state.showFavourites) toggleFavPanel();
+});
+
+init();
+</script>
+</body>
+</html>
